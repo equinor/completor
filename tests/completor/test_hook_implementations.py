@@ -9,7 +9,7 @@ EXPECTED_JOBS = {"run_completor"}
 
 
 @pytest.fixture
-def ert_plugins():
+def ert_imports():
     try:
         importlib.import_module("ert")
     except ModuleNotFoundError as error:
@@ -21,24 +21,28 @@ def ert_plugins():
 
     from completor.hook_implementations import forward_model_steps
 
-    return ErtPluginManager(plugins=[forward_model_steps])
+    return ErtPluginManager, forward_model_steps
 
 
 @pytest.mark.requires_ert
-def test_that_installable_fm_steps_work_as_plugins(ert_plugins):
+def test_that_installable_fm_steps_work_as_plugins(ert_imports):
     """Test that the forward models are included as ERT plugin."""
+    ErtPluginManager, forward_model_steps = ert_imports
+
     from completor.hook_implementations import RunCompletor
 
-    fms = ert_plugins.forward_model_steps
+    fms = ErtPluginManager(plugins=[forward_model_steps]).forward_model_steps
 
     assert RunCompletor in fms
     assert len(fms) == len(EXPECTED_JOBS)
 
 
 @pytest.mark.requires_ert
-def test_hook_implementations(ert_plugins):
+def test_hook_implementations(ert_imports):
     """Test hook implementation."""
-    pma = ert_plugins
+    ErtPluginManager, forward_model_steps = ert_imports
+
+    pma = ErtPluginManager(plugins=[forward_model_steps])
     installable_fm_step_jobs = [fms().name for fms in pma.forward_model_steps]
     assert set(installable_fm_step_jobs) == set(EXPECTED_JOBS)
 
@@ -53,18 +57,22 @@ def test_hook_implementations(ert_plugins):
 
 @pytest.mark.requires_ert
 @pytest.mark.integration
-def test_executables(ert_plugins):
+def test_executables(ert_imports):
     """Test executables listed in job configurations exist in $PATH"""
-    pma = ert_plugins
+    ErtPluginManager, forward_model_steps = ert_imports
+
+    pma = ErtPluginManager(plugins=[forward_model_steps])
     for fm_step in pma.forward_model_steps:
         # the executable should be equal to the job name, but in lowercase letter
         assert shutil.which(fm_step().executable)
 
 
 @pytest.mark.requires_ert
-def test_hook_implementations_job_docs(ert_plugins):
+def test_hook_implementations_job_docs(ert_imports):
     """Testing hook job docs."""
-    pma = ert_plugins
+    ErtPluginManager, forward_model_steps = ert_imports
+
+    pma = ErtPluginManager(plugins=[forward_model_steps])
 
     for fm_step in pma.forward_model_steps:
         fm_step_doc = fm_step.documentation()
