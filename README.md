@@ -102,7 +102,8 @@ Let Poetry install all dependencies for you.
 ```bash
 poetry install
 ```
-If you're in a Linux environment add the extra Ert dependencies!
+ERT is optional, including for tests. To run the ERT integration tests on Linux,
+install the extra dependencies:
 ```bash
 poetry install -E ert
 ```
@@ -157,6 +158,25 @@ Recommended settings/launch args:
 This makes the tests run in parallel and in turn go a bit more brrrr.
 ```bash
 pytest -n auto
+```
+
+Without ERT installed, only tests marked `requires_ert` are skipped. They remain
+collectable, so you can also explicitly exclude them:
+```bash
+poetry run pytest tests/ -m "not requires_ert" -n auto
+```
+
+To run the ERT-dependent tests on Linux:
+```bash
+poetry install --with dev -E ert
+poetry run pytest tests/ -m requires_ert
+```
+
+CI runs the full suite with ERT installed and the pandas compatibility matrix
+without ERT. A broken ERT installation or an unrelated missing dependency is an
+error, not a skip. The CI-safe optional-ERT regression checks can be run separately:
+```bash
+poetry run pytest tests/completor/test_optional_ert.py -m ci
 ```
 
 ### Versioning
