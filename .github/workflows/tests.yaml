@@ -20,13 +20,13 @@ jobs:
 
     steps:
       - name: Checkout commit locally
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install poetry
         run: pipx install poetry==1.8.3
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: "poetry"
@@ -57,10 +57,10 @@ jobs:
 
     steps:
       - name: Checkout commit locally
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -71,4 +71,4 @@ jobs:
 
       # ERT has its own pandas constraints and is covered by the integration job above.
       - name: Run tests without optional ERT integration
-        run: python -m pytest tests/ --ignore=tests/completor/test_hook_implementations.py -n auto
+        run: python -m pytest tests/ -n auto

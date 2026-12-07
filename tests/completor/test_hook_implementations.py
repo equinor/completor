@@ -1,31 +1,36 @@
+import importlib
 import shutil
 
 import pytest
 
-from completor.hook_implementations import RunCompletor
-
-SKIP_TESTS = False
-try:
-    from ert.plugins.plugin_manager import ErtPluginManager  # type: ignore
-
-    import completor.hook_implementations.forward_model_steps as forward_model_steps
-except ModuleNotFoundError:
-    import platform
-
-    if platform.system() == "Linux":
-        raise ImportError(
-            "Ert should be installed when on Linux OS."
-            "Try installing with ERT `pip install 'completor[ert]'`!"
-            "If you're developing try `poetry install -E ert` instead."
-        )
-    SKIP_TESTS = True
+pytestmark = pytest.mark.ci
 
 EXPECTED_JOBS = {"run_completor"}
 
 
+@pytest.fixture
+def ert_imports():
+    try:
+        importlib.import_module("ert")
+    except ModuleNotFoundError as error:
+        if error.name != "ert":
+            raise
+        pytest.skip("Optional ERT dependency is not installed; install completor[ert] to run these tests.")
+
+    from ert.plugins.plugin_manager import ErtPluginManager  # type: ignore
+
+    from completor.hook_implementations import forward_model_steps
+
+    return ErtPluginManager, forward_model_steps
+
+
 @pytest.mark.requires_ert
-def test_that_installable_fm_steps_work_as_plugins():
+def test_that_installable_fm_steps_work_as_plugins(ert_imports):
     """Test that the forward models are included as ERT plugin."""
+    ErtPluginManager, forward_model_steps = ert_imports
+
+    from completor.hook_implementations import RunCompletor
+
     fms = ErtPluginManager(plugins=[forward_model_steps]).forward_model_steps
 
     assert RunCompletor in fms
@@ -33,8 +38,10 @@ def test_that_installable_fm_steps_work_as_plugins():
 
 
 @pytest.mark.requires_ert
-def test_hook_implementations():
+def test_hook_implementations(ert_imports):
     """Test hook implementation."""
+    ErtPluginManager, forward_model_steps = ert_imports
+
     pma = ErtPluginManager(plugins=[forward_model_steps])
     installable_fm_step_jobs = [fms().name for fms in pma.forward_model_steps]
     assert set(installable_fm_step_jobs) == set(EXPECTED_JOBS)
@@ -50,8 +57,10 @@ def test_hook_implementations():
 
 @pytest.mark.requires_ert
 @pytest.mark.integration
-def test_executables():
+def test_executables(ert_imports):
     """Test executables listed in job configurations exist in $PATH"""
+    ErtPluginManager, forward_model_steps = ert_imports
+
     pma = ErtPluginManager(plugins=[forward_model_steps])
     for fm_step in pma.forward_model_steps:
         # the executable should be equal to the job name, but in lowercase letter
@@ -59,8 +68,10 @@ def test_executables():
 
 
 @pytest.mark.requires_ert
-def test_hook_implementations_job_docs():
+def test_hook_implementations_job_docs(ert_imports):
     """Testing hook job docs."""
+    ErtPluginManager, forward_model_steps = ert_imports
+
     pma = ErtPluginManager(plugins=[forward_model_steps])
 
     for fm_step in pma.forward_model_steps:

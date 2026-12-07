@@ -81,6 +81,7 @@ ignore="E203, W503, E704"
 
 [tool.pytest.ini_options]
 markers = [
+    "ci: mark a test as safe to run without network access or credentials.",
     "integration: mark a test as an integration test.",
     "requires_ert: Mark tests that require ERT (Ensemble Reservoir Tool)."
 ]
