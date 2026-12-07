@@ -12,8 +12,8 @@ Detailed documentation for usage of completor can be found at https://equinor.gi
 ## Getting started as a user
 
 ### Prerequisites
-* [Python](https://www.python.org/), version 3.11, 3.12 or 3.13.
-* [pandas](https://pandas.pydata.org/), version 2.2 or later, including 3.x (installed automatically).
+* [Python](https://www.python.org/), version 3.11, 3.12, 3.13 or 3.14.
+* [pandas](https://pandas.pydata.org/), version 2.2 or later, including 3.x (installed automatically; Python 3.14 requires a compatible pandas release).
 * [ERT](https://github.com/equinor/ert) (optional, and only available on Linux.)
 
 Completor supports pandas `>=2.2,<4`. When installing the optional ERT integration,
@@ -65,7 +65,7 @@ and making a pull request.
 See [Contribution Document](documentation/docs/contribution_guide.mdx) on how to contribute.
 
 ### Install completor as dev
-In order to run Completor® you need to have versions of [Python 3.11, 3.12 or 3.13](https://www.python.org/downloads/) installed.
+In order to run Completor® you need to have versions of [Python 3.11, 3.12, 3.13 or 3.14](https://www.python.org/downloads/) installed.
 #### Source code
 Clone the [Completor® repository](https://github.com/equinor/completor) to get the source code.
 ```bash
