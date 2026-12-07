@@ -156,7 +156,7 @@ def _replace_machine_specific_text(text: str) -> str:
     Returns:
         Text with machine and run specific text replaced.
     """
-    return re.sub(r"-{10,}\n-- Output [\w\W]*?-{10,}\n", "", text, 0, re.MULTILINE)
+    return re.sub(r"-{10,}\n-- Output [\w\W]*?-{10,}\n", "", text, flags=re.MULTILINE)
 
 
 class ReadSchedule:
